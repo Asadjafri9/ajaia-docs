@@ -17,8 +17,11 @@ dist-ssr/
 .vite/
 *.tsbuildinfo
 
-# Supabase CLI temp
+# Wrangler & Supabase CLI temp
+.wrangler/
+**/.wrangler/
 supabase/.temp/
+**/supabase/.temp/
 
 # Environment & Secrets
 .env
