@@ -17,7 +17,8 @@ A lightweight, real-time collaborative rich-text document editor built for inter
 2. **File Upload into Editable Workflow:** Import `.txt`, `.md`, and `.docx` files (up to 5 MB) directly into sanitized, editable rich-text documents with `source_filename` tracking.
 3. **Sharing & Role-Based Access Control (RBAC):** Clear separation between **My Documents** (owned) and **Shared with me**, with `owner`, `editor` (can read & edit), and `viewer` (read-only) permissions enforced on every REST and WebSocket action.
 4. **Real-Time Collaboration (WebSockets):** Authenticated `WS /api/ws` channel delivering live presence indicators (online collaborator dots + hover tooltips), live typing indicators, sub-100ms live draft streaming, and instant share/delete workspace sync across connected sessions.
-5. **PostgreSQL Persistence:** SQLAlchemy 2.0 ORM backed by Supabase PostgreSQL (`PostgreSQL 17.12`), with idempotent demo seeding on startup and SQLite fallback for local isolated tests.
+5. **Authentication (Demo Switcher + Email Sign Up/Sign In + Google OAuth):** 1-click demo login for quick review, salted `scrypt` email/password registration & sign-in (`/api/auth/signup`, `/api/auth/signin`), and Google OAuth via Supabase Auth (`/api/auth/google`).
+6. **PostgreSQL Persistence:** SQLAlchemy 2.0 ORM backed by Supabase PostgreSQL (`PostgreSQL 17.12`), with idempotent demo seeding on startup and SQLite fallback for local isolated tests.
 
 ---
 

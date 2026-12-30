@@ -1,0 +1,4 @@
+Frontend (Cloudflare Pages): https://ajaia-docs-au6.pages.dev
+Backend API (Render): https://ajaia-docs-api-z59v.onrender.com
+Health Check: https://ajaia-docs-api-z59v.onrender.com/api/health
+GitHub Repository: https://github.com/Asadjafri9/ajaia-docs

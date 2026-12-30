@@ -37,9 +37,9 @@ Real bugs and design issues caught during human review, live testing, and the Se
 
 ## 4. Verification Results
 
-1. **Backend Automated Tests (`PYTHONPATH="" .venv/bin/pytest -v`):** **8/8 passed** (URL & CORS normalization, health/seeding, auth/token validation, CRUD + XSS sanitization, `.txt`/`.md`/`.docx` uploads + error handling, RBAC matrix, and WebSocket presence + `shares_updated` + sanitized `live_edit`).
+1. **Backend Automated Tests (`PYTHONPATH="" .venv/bin/pytest -v`):** **9/9 passed** (URL & CORS normalization, health/seeding, HMAC auth & case-insensitive login, email/password signup & signin + Google token validation, CRUD + XSS sanitization, `.txt`/`.md`/`.docx` uploads + error handling, RBAC matrix, and WebSocket presence + `shares_updated` + sanitized `live_edit`).
 2. **Frontend Tests & Production Build (`npm run test -- --run && npm run build`):**
-   - `vitest`: **1 test file, 11/11 tests passed** (`Sidebar`, `UploadModal`, `ShareModal`, `App` smoke test, modal UX/autosave race protection, remote sync, and WebSocket presence/typing/liveDraft).
+   - `vitest`: **1 test file, 12/12 tests passed** (`Sidebar`, `UploadModal`, `ShareModal`, `App` smoke test, modal UX/autosave race protection, remote sync, WebSocket presence/typing/liveDraft, and Account Creation / Sign In / Google Auth).
    - `tsc -b && vite build`: **0 TypeScript or bundle errors**.
    - **Color Audit:** `grep` confirmed zero leftover cool `blue-*`/`slate-*`/`emerald-*` Tailwind classes in `frontend/src/`.
 3. **Live Supabase PostgreSQL & WebSocket Verification:** Verified live table creation, seeding, `.docx` upload, sharing, Bob edit, delete, and sub-1ms WebSocket relay against Supabase `PostgreSQL 17.12`.
