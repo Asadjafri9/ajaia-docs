@@ -6,6 +6,13 @@ export interface User {
   email: string;
   name: string;
   avatar_color: string;
+  auth_provider?: string;
+}
+
+export interface AuthProvidersResponse {
+  google_enabled: boolean;
+  supabase_url: string | null;
+  google_client_id: string | null;
 }
 
 export interface ShareItem {

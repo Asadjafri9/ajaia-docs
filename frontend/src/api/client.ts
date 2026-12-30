@@ -1,4 +1,5 @@
 import type {
+  AuthProvidersResponse,
   DocumentDetail,
   DocumentListResponse,
   LoginResponse,
@@ -99,6 +100,34 @@ export const apiClient = {
     return request<LoginResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(name ? { email, name } : { email }),
+    });
+  },
+
+  signUp(email: string, name: string, password: string): Promise<LoginResponse> {
+    return request<LoginResponse>('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ email, name, password }),
+    });
+  },
+
+  signIn(email: string, password: string): Promise<LoginResponse> {
+    return request<LoginResponse>('/api/auth/signin', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  },
+
+  getAuthProviders(): Promise<AuthProvidersResponse> {
+    return request<AuthProvidersResponse>('/api/auth/providers');
+  },
+
+  googleAuth(payload: {
+    supabase_access_token?: string;
+    google_credential?: string;
+  }): Promise<LoginResponse> {
+    return request<LoginResponse>('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     });
   },
 

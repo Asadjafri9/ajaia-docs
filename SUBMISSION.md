@@ -19,7 +19,7 @@
 | Real-time collaboration (`WS /api/ws`, presence, typing, live edits) | Verified | Sub-1ms backend relay, 80ms client throttle, online dots & instant workspace sync |
 | Exports (`.md`, Print/PDF `.pdf`, `.txt`) | Verified | Available in editor header Export menu |
 | Supabase PostgreSQL persistence (SQLAlchemy 2.0) | Verified | Live Supabase `PostgreSQL 17.12` + SQLite fallback for isolated tests |
-| Automated test suites (`pytest` + `vitest`) + production build | Verified | Backend `pytest`: **8/8 passed**; Frontend `vitest`: **11/11 passed**; `npm run build`: **0 errors** |
+| Automated test suites (`pytest` + `vitest`) + production build | Verified | Backend `pytest`: **9/9 passed**; Frontend `vitest`: **12/12 passed**; `npm run build`: **0 errors** |
 | [README.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/README.md) | Complete | Setup, demo accounts, verified test commands, deploy guide |
 | [ARCHITECTURE.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/ARCHITECTURE.md) | Complete | System diagram, RBAC table, tradeoffs, WebSocket optimization & next steps |
 | [AI_WORKFLOW.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/AI_WORKFLOW.md) | Complete | Multi-agent workflow, rejected/fixed AI outputs & verification results |

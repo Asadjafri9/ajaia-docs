@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "dev-secret-key-change-in-production"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
     ACCESS_TOKEN_EXPIRE_SECONDS: int = 60 * 60 * 24 * 7
+    SUPABASE_URL: str | None = None
+    SUPABASE_ANON_KEY: str | None = None
+    GOOGLE_CLIENT_ID: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

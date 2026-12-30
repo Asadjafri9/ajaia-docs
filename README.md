@@ -99,7 +99,7 @@ cd backend
 PYTHONPATH="" .venv/bin/pytest -v
 ```
 *(Note: `PYTHONPATH=""` isolates `.venv` from any global system `pytest11` plugins.)*  
-**Verified:** **8/8 tests passed** (`test_database_url_normalization`, `test_cors_origins_normalization`, `test_health_and_seeded_users_and_docs`, `test_auth_login_new_user_and_token_validation`, `test_document_crud_and_html_sanitization`, `test_file_uploads_txt_md_docx_and_validation`, `test_sharing_and_rbac_enforcement`, `test_websocket_realtime_presence_live_edit_and_share_events`).
+**Verified:** **9/9 tests passed** (`test_database_url_normalization`, `test_cors_origins_normalization`, `test_health_and_seeded_users_and_docs`, `test_auth_login_new_user_and_token_validation`, `test_auth_signup_signin_and_google_validation`, `test_document_crud_and_html_sanitization`, `test_file_uploads_txt_md_docx_and_validation`, `test_sharing_and_rbac_enforcement`, `test_websocket_realtime_presence_live_edit_and_share_events`).
 
 ### Frontend (`vitest` & production build)
 ```bash
@@ -108,7 +108,7 @@ npm run test -- --run
 npm run build
 ```
 **Verified:**
-- `vitest`: **1 test file, 11/11 tests passed** (`Sidebar`, `UploadModal`, `ShareModal`, `App` integration smoke test, modal UX/autosave race protection, remote sync, and WebSocket presence/typing/liveDraft).
+- `vitest`: **1 test file, 12/12 tests passed** (`Sidebar`, `UploadModal`, `ShareModal`, `App` integration smoke test, modal UX/autosave race protection, remote sync, WebSocket presence/typing/liveDraft, and Account Creation / Sign In / Google Auth).
 - `npm run build` (`tsc -b && vite build`): **0 errors** (`dist/` built cleanly with `_redirects` and `favicon.svg`).
 
 ---

@@ -590,3 +590,67 @@ describe('Modal UX & DocumentEditor polish', () => {
     expect(screen.getByText('Streamed via WebSocket')).toBeInTheDocument();
   });
 });
+
+describe('Account Creation, Sign In & Google Auth', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('supports creating an account via Create account tab and signing in with password', async () => {
+    const user = userEvent.setup();
+    const newUser: User = {
+      id: 'u-sam',
+      email: 'sam@ajaia.io',
+      name: 'Sam Founder',
+      avatar_color: '#1A1918',
+      auth_provider: 'email',
+    };
+
+    vi.spyOn(apiClient, 'getUsers').mockResolvedValue([ALICE, BOB]);
+    vi.spyOn(apiClient, 'getAuthProviders').mockResolvedValue({
+      google_enabled: false,
+      supabase_url: null,
+      google_client_id: null,
+    });
+    vi.spyOn(apiClient, 'listDocuments').mockResolvedValue({
+      owned: [],
+      shared: [],
+    });
+
+    const signUpSpy = vi.spyOn(apiClient, 'signUp').mockResolvedValue({
+      access_token: 'tok-sam',
+      token_type: 'bearer',
+      user: newUser,
+    });
+
+    render(<App />);
+
+    // Click Continue with Google -> displays honest status notice when unconfigured
+    const googleBtn = await screen.findByRole('button', {
+      name: /continue with google/i,
+    });
+    await user.click(googleBtn);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /google oauth is wired to supabase auth/i
+    );
+
+    // Switch to Create account tab and register
+    await user.click(screen.getByRole('tab', { name: /create account/i }));
+    await user.type(screen.getByLabelText(/display name/i), 'Sam Founder');
+    await user.type(screen.getByLabelText(/work email/i), 'sam@ajaia.io');
+    await user.type(screen.getByLabelText(/^password$/i), 'secret123');
+    await user.click(
+      screen.getByRole('button', { name: /^create account$/i })
+    );
+
+    await waitFor(() => {
+      expect(signUpSpy).toHaveBeenCalledWith(
+        'sam@ajaia.io',
+        'Sam Founder',
+        'secret123'
+      );
+      expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('tok-sam');
+    });
+  });
+});

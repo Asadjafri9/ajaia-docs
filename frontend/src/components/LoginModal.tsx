@@ -4,6 +4,8 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   FileUp,
   Layers,
   Loader2,
@@ -95,20 +97,29 @@ const CAPABILITIES = [
 ];
 
 export function LoginModal() {
-  const { workspaceUsers, login, isSwitching, authError } = useAuth();
+  const { workspaceUsers, authProviders, login, signUp, signIn, isSwitching, authError } =
+    useAuth();
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [customEmail, setCustomEmail] = useState('');
   const [customName, setCustomName] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [selectedDemoEmail, setSelectedDemoEmail] = useState<string>(
     'alice@ajaia.io'
   );
   const [localError, setLocalError] = useState<string | null>(null);
+  const [googleNotice, setGoogleNotice] = useState<string | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const loginPanelRef = useRef<HTMLDivElement | null>(null);
 
+  const demoList = workspaceUsers.filter(
+    (u) => !u.auth_provider || u.auth_provider === 'demo'
+  );
+
   const demoAccounts =
-    workspaceUsers.length > 0
-      ? workspaceUsers.slice(0, 4).map((u) => {
+    demoList.length > 0
+      ? demoList.slice(0, 4).map((u) => {
           const meta = DEMO_META[u.email.toLowerCase()] || {
             badge: 'Member',
             context: 'Workspace',
@@ -123,6 +134,7 @@ export function LoginModal() {
 
   async function handleDemoLogin(email: string) {
     setLocalError(null);
+    setGoogleNotice(null);
     setSelectedDemoEmail(email);
     setPendingEmail(email);
     try {
@@ -134,25 +146,68 @@ export function LoginModal() {
     }
   }
 
-  async function handleCustomSubmit(e: FormEvent) {
+  async function handleAuthSubmit(e: FormEvent) {
     e.preventDefault();
+    setGoogleNotice(null);
     const trimmedEmail = customEmail.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
       setLocalError('Please enter a valid email address.');
       return;
     }
+    if (authMode === 'signup') {
+      if (!customName.trim()) {
+        setLocalError('Please enter your display name.');
+        return;
+      }
+      if (password.length < 6) {
+        setLocalError('Password must be at least 6 characters.');
+        return;
+      }
+    } else if (!password) {
+      setLocalError('Please enter your password.');
+      return;
+    }
+
     setLocalError(null);
     setPendingEmail(trimmedEmail);
     try {
-      await login(trimmedEmail, customName.trim() || undefined);
+      if (authMode === 'signup') {
+        await signUp(trimmedEmail, customName.trim(), password);
+      } else {
+        await signIn(trimmedEmail, password);
+      }
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Sign in failed');
+      setLocalError(
+        err instanceof Error
+          ? err.message
+          : authMode === 'signup'
+            ? 'Account creation failed'
+            : 'Sign in failed'
+      );
     } finally {
       setPendingEmail(null);
     }
   }
 
-  function focusLoginPanel() {
+  function handleGoogleLogin() {
+    setLocalError(null);
+    setGoogleNotice(null);
+    if (authProviders.google_enabled && authProviders.supabase_url) {
+      const redirectTo = encodeURIComponent(window.location.origin);
+      window.location.assign(
+        `${authProviders.supabase_url}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`
+      );
+      return;
+    }
+    setGoogleNotice(
+      'Google OAuth is wired to Supabase Auth, but Google Client ID/Secret has not been enabled in Supabase Dashboard → Authentication → Providers → Google yet. Use Create account, Sign in, or the 1-click Demo Accounts above.'
+    );
+  }
+
+  function focusLoginPanel(mode: 'signin' | 'signup' = 'signin') {
+    setAuthMode(mode);
+    setLocalError(null);
+    setGoogleNotice(null);
     loginPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     window.setTimeout(() => {
       emailInputRef.current?.focus();
@@ -209,7 +264,7 @@ export function LoginModal() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={focusLoginPanel}
+              onClick={() => focusLoginPanel('signin')}
               className="hidden sm:inline-flex items-center rounded-lg border border-[#D0C9BC] bg-transparent px-4 py-2 text-sm font-medium text-[#1A1918] hover:bg-[#EFECE4] transition-colors cursor-pointer"
             >
               Sign in
@@ -429,19 +484,123 @@ export function LoginModal() {
               </div>
 
               {/* Hairline Divider */}
-              <div className="relative my-4">
+              <div className="relative my-3.5">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t border-[#E3DFD6]" />
                 </div>
                 <div className="relative flex justify-center">
                   <span className="bg-[#FCFBF8] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#8A837A]">
-                    Or sign in with custom email
+                    Or continue with your account
                   </span>
                 </div>
               </div>
 
-              {/* Custom Email Form */}
-              <form onSubmit={handleCustomSubmit} className="space-y-3">
+              {/* Continue with Google */}
+              <button
+                type="button"
+                disabled={isSwitching}
+                onClick={handleGoogleLogin}
+                className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-[#D8D2C6] bg-[#FCFBF8] hover:bg-[#EFECE4] px-4 py-2.5 text-sm font-medium text-[#1A1918] transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.225 1.15-3.25 0-6.005-2.19-6.99-5.14H1.01v3.14C3.025 21.14 7.19 24 12 24Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.01 14a7.17 7.17 0 0 1 0-4.56V6.3H1.01a11.99 11.99 0 0 0 0 10.84L5.01 14Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.86c1.795 0 3.405.62 4.675 1.83l3.5-3.5C18.075 1.19 15.295 0 12 0 7.19 0 3.025 2.86 1.01 7l4 3.14c.985-2.95 3.74-5.28 6.99-5.28Z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+              </button>
+
+              {googleNotice && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#D8D2C6] bg-[#F7F5F0] px-3.5 py-2.5 text-xs text-[#57534E] leading-relaxed"
+                >
+                  {googleNotice}
+                </div>
+              )}
+
+              {/* Sign in / Create account Tabs */}
+              <div
+                role="tablist"
+                aria-label="Email authentication mode"
+                className="grid grid-cols-2 gap-1 rounded-xl bg-[#EFECE4] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === 'signin'}
+                  onClick={() => {
+                    setAuthMode('signin');
+                    setLocalError(null);
+                    setGoogleNotice(null);
+                  }}
+                  className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    authMode === 'signin'
+                      ? 'bg-[#FCFBF8] text-[#1A1918] shadow-[0_1px_2px_rgba(26,25,24,0.06)]'
+                      : 'text-[#57534E] hover:text-[#1A1918]'
+                  }`}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === 'signup'}
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setLocalError(null);
+                    setGoogleNotice(null);
+                  }}
+                  className={`rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    authMode === 'signup'
+                      ? 'bg-[#FCFBF8] text-[#1A1918] shadow-[0_1px_2px_rgba(26,25,24,0.06)]'
+                      : 'text-[#57534E] hover:text-[#1A1918]'
+                  }`}
+                >
+                  Create account
+                </button>
+              </div>
+
+              {/* Email + Password Auth Form */}
+              <form onSubmit={handleAuthSubmit} className="space-y-3">
+                {authMode === 'signup' && (
+                  <div>
+                    <label
+                      htmlFor="login-name"
+                      className="block text-[12.5px] font-medium text-[#1A1918] mb-1"
+                    >
+                      Display Name
+                    </label>
+                    <input
+                      id="login-name"
+                      type="text"
+                      required
+                      value={customName}
+                      onChange={(e) => setCustomName(e.target.value)}
+                      placeholder="Alex Rivera"
+                      className="w-full rounded-xl border border-[#D8D2C6] bg-[#F7F5F0]/60 px-3.5 py-2 text-sm text-[#1A1918] placeholder:text-[#8A837A] focus:border-[#C45335] focus:bg-[#FCFBF8] focus:outline-none focus:ring-4 focus:ring-[#C45335]/15 transition-all"
+                    />
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label
@@ -463,30 +622,58 @@ export function LoginModal() {
                   </div>
                   <div>
                     <label
-                      htmlFor="login-name"
+                      htmlFor="login-password"
                       className="block text-[12.5px] font-medium text-[#1A1918] mb-1"
                     >
-                      Display Name (for new users)
+                      Password
                     </label>
-                    <input
-                      id="login-name"
-                      type="text"
-                      value={customName}
-                      onChange={(e) => setCustomName(e.target.value)}
-                      placeholder="Optional"
-                      className="w-full rounded-xl border border-[#D8D2C6] bg-[#F7F5F0]/60 px-3.5 py-2 text-sm text-[#1A1918] placeholder:text-[#8A837A] focus:border-[#C45335] focus:bg-[#FCFBF8] focus:outline-none focus:ring-4 focus:ring-[#C45335]/15 transition-all"
-                    />
+                    <div className="relative">
+                      <input
+                        id="login-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={authMode === 'signup' ? 6 : 1}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder={
+                          authMode === 'signup'
+                            ? 'Min 6 characters'
+                            : 'Enter password'
+                        }
+                        className="w-full rounded-xl border border-[#D8D2C6] bg-[#F7F5F0]/60 pl-3.5 pr-9 py-2 text-sm text-[#1A1918] placeholder:text-[#8A837A] focus:border-[#C45335] focus:bg-[#FCFBF8] focus:outline-none focus:ring-4 focus:ring-[#C45335]/15 transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={
+                          showPassword ? 'Hide password' : 'Show password'
+                        }
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A837A] hover:text-[#1A1918] cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={isSwitching}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1A1918] px-4 py-2.5 text-sm font-medium text-[#FCFBF8] hover:bg-[#2E2B29] disabled:opacity-60 transition-colors cursor-pointer"
+                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-[#FCFBF8] disabled:opacity-60 transition-colors cursor-pointer ${
+                    authMode === 'signup'
+                      ? 'bg-[#C45335] hover:bg-[#A94328]'
+                      : 'bg-[#1A1918] hover:bg-[#2E2B29]'
+                  }`}
                 >
                   {isSwitching && pendingEmail === customEmail.trim() && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
-                  Continue to Workspace
+                  {authMode === 'signup'
+                    ? 'Create Account'
+                    : 'Sign in to Workspace'}
                 </button>
               </form>
             </div>

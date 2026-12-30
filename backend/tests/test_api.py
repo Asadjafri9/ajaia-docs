@@ -105,6 +105,62 @@ def test_auth_login_new_user_and_token_validation(client: TestClient) -> None:
     assert me_new.json()["email"] == "elena@ajaia.io"
 
 
+def test_auth_signup_signin_and_google_validation(client: TestClient) -> None:
+    # Providers endpoint responds cleanly
+    prov = client.get("/api/auth/providers")
+    assert prov.status_code == 200
+    assert "google_enabled" in prov.json()
+
+    # Sign up a new user with email, name, and password
+    signup_res = client.post(
+        "/api/auth/signup",
+        json={
+            "email": "Sam.Founder@ajaia.io",
+            "name": "Sam Founder",
+            "password": "secure-password-123",
+        },
+    )
+    assert signup_res.status_code == 201, signup_res.text
+    signup_data = signup_res.json()
+    assert signup_data["user"]["email"] == "sam.founder@ajaia.io"
+    assert signup_data["user"]["auth_provider"] == "email"
+
+    # Duplicate email signup rejected (409)
+    dup_res = client.post(
+        "/api/auth/signup",
+        json={
+            "email": "sam.founder@ajaia.io",
+            "name": "Sam Duplicate",
+            "password": "another-password",
+        },
+    )
+    assert dup_res.status_code == 409
+
+    # Passwordless demo /login blocked for password-protected account (401)
+    bypass_res = client.post("/api/auth/login", json={"email": "sam.founder@ajaia.io"})
+    assert bypass_res.status_code == 401
+
+    # Wrong password rejected (401)
+    bad_signin = client.post(
+        "/api/auth/signin",
+        json={"email": "sam.founder@ajaia.io", "password": "wrong-password"},
+    )
+    assert bad_signin.status_code == 401
+
+    # Valid sign-in succeeds (200) and token works on /api/auth/me
+    good_signin = client.post(
+        "/api/auth/signin",
+        json={"email": "sam.founder@ajaia.io", "password": "secure-password-123"},
+    )
+    assert good_signin.status_code == 200
+    tok = good_signin.json()["access_token"]
+    assert client.get("/api/auth/me", headers=auth_headers(tok)).status_code == 200
+
+    # Google endpoint rejects missing token cleanly (400)
+    google_bad = client.post("/api/auth/google", json={})
+    assert google_bad.status_code == 400
+
+
 def test_document_crud_and_html_sanitization(client: TestClient) -> None:
     token, _ = login_as(client, "david@ajaia.io")
     headers = auth_headers(token)

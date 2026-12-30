@@ -17,10 +17,32 @@ from app.schemas import HealthResponse
 from app.seed import seed_database
 
 
+def _ensure_user_auth_columns() -> None:
+    """Idempotently add auth columns to existing users tables without requiring Alembic."""
+    with engine.begin() as conn:
+        dialect = conn.dialect.name
+        if dialect == "postgresql":
+            conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
+            conn.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(32) NOT NULL DEFAULT 'demo'"
+                )
+            )
+        elif dialect == "sqlite":
+            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()}
+            if "password_hash" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN password_hash VARCHAR(255)"))
+            if "auth_provider" not in cols:
+                conn.execute(
+                    text("ALTER TABLE users ADD COLUMN auth_provider VARCHAR(32) NOT NULL DEFAULT 'demo'")
+                )
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     manager.set_loop(asyncio.get_running_loop())
     Base.metadata.create_all(bind=engine)
+    _ensure_user_auth_columns()
     db = SessionLocal()
     try:
         seed_database(db)

@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import json
+import secrets
 import time
 import uuid
 
@@ -23,6 +24,39 @@ def _b64url_encode(data: bytes) -> str:
 def _b64url_decode(data: str) -> bytes:
     padding = "=" * (-len(data) % 4)
     return base64.urlsafe_b64decode(data + padding)
+
+
+def hash_password(password: str) -> str:
+    """Hash password with a random 16-byte salt using scrypt."""
+    salt = secrets.token_hex(16)
+    derived = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt.encode("ascii"),
+        n=2**14,
+        r=8,
+        p=1,
+        dklen=32,
+    )
+    return f"scrypt${salt}${_b64url_encode(derived)}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Verify plaintext password against stored scrypt hash in constant time."""
+    try:
+        scheme, salt, expected_b64 = stored_hash.split("$", 2)
+        if scheme != "scrypt":
+            return False
+        derived = hashlib.scrypt(
+            password.encode("utf-8"),
+            salt=salt.encode("ascii"),
+            n=2**14,
+            r=8,
+            p=1,
+            dklen=32,
+        )
+        return hmac.compare_digest(_b64url_encode(derived), expected_b64)
+    except Exception:
+        return False
 
 
 def create_access_token(user_id: uuid.UUID) -> str:

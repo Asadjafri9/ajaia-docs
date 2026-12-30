@@ -669,36 +669,41 @@ function WorkspaceApp() {
                 </div>
               </div>
               <div className="max-h-60 overflow-y-auto py-1 space-y-0.5">
-                {workspaceUsers.map((account) => {
-                  const isCurrent = account.id === user.id;
-                  return (
-                    <button
-                      key={account.id}
-                      type="button"
-                      onClick={() => void handleSwitchAccount(account.email)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
-                        isCurrent ? 'bg-[#F9EBE6]/70' : 'hover:bg-[#EFECE4]/70'
-                      }`}
-                    >
-                      <Avatar
-                        name={account.name}
-                        color={account.avatar_color}
-                        size="sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-[#1A1918] truncate">
-                          {account.name}
+                {workspaceUsers
+                  .filter(
+                    (account) =>
+                      !account.auth_provider || account.auth_provider === 'demo'
+                  )
+                  .map((account) => {
+                    const isCurrent = account.id === user.id;
+                    return (
+                      <button
+                        key={account.id}
+                        type="button"
+                        onClick={() => void handleSwitchAccount(account.email)}
+                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                          isCurrent ? 'bg-[#F9EBE6]/70' : 'hover:bg-[#EFECE4]/70'
+                        }`}
+                      >
+                        <Avatar
+                          name={account.name}
+                          color={account.avatar_color}
+                          size="sm"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-semibold text-[#1A1918] truncate">
+                            {account.name}
+                          </div>
+                          <div className="font-mono text-[10.5px] text-[#8A837A] truncate">
+                            {account.email}
+                          </div>
                         </div>
-                        <div className="font-mono text-[10.5px] text-[#8A837A] truncate">
-                          {account.email}
-                        </div>
-                      </div>
-                      {isCurrent && (
-                        <Check className="h-4 w-4 text-[#C45335] shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
+                        {isCurrent && (
+                          <Check className="h-4 w-4 text-[#C45335] shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
               </div>
               <div className="border-t border-[#E3DFD6] pt-1 mt-1">
                 <button
