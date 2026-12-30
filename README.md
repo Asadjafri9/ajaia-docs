@@ -5,9 +5,9 @@ A lightweight, real-time collaborative rich-text document editor built for inter
 ## Live Deployment & Repository
 
 - **GitHub Repository:** `https://github.com/Asadjafri9/ajaia-docs`
-- **Frontend (Cloudflare Pages):** `<TBD — add live Cloudflare Pages URL>`
-- **Backend API (Render):** `<TBD — add live Render URL>`
-- **Health Check:** `<TBD — add live Render URL>/api/health`
+- **Frontend (Cloudflare Pages):** `https://ajaia-docs-au6.pages.dev`
+- **Backend API (Render):** `https://ajaia-docs-api-z59v.onrender.com`
+- **Health Check:** `https://ajaia-docs-api-z59v.onrender.com/api/health`
 
 ---
 

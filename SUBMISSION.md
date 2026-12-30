@@ -2,8 +2,8 @@
 
 ## 1. Links & Artifacts
 - **GitHub Repository:** `https://github.com/Asadjafri9/ajaia-docs`
-- **Live Frontend URL (Cloudflare Pages):** `<TBD — add live URL>`
-- **Live Backend URL (Render):** `<TBD — add live URL>`
+- **Live Frontend URL (Cloudflare Pages):** `https://ajaia-docs-au6.pages.dev`
+- **Live Backend URL (Render):** `https://ajaia-docs-api-z59v.onrender.com`
 - **Walkthrough Video URL:** `<TBD — add 3–5 min video link>`
 - **Source Code:** Full repository containing `backend/`, `frontend/`, `plan/`, `render.yaml`, and documentation deliverables.
 
@@ -42,4 +42,4 @@
 
 ## 4. Honest Status Summary
 - **Working:** Full document CRUD, rich-text formatting, `.txt`/`.md`/`.docx` import, `.md`/`.pdf`/`.txt` export, RBAC sharing, real-time WebSocket presence/typing/live edits, Supabase PostgreSQL persistence, 8/8 backend tests, 11/11 frontend tests, and production Vite build.
-- **Pending Final Steps:** Live Render + Cloudflare Pages deployment URLs and recording/attaching the 3–5 min walkthrough video link.
+- **Pending Final Steps:** Recording/attaching the 3–5 min walkthrough video link (`WALKTHROUGH_URL.txt`) and uploading the Google Drive submission folder.
