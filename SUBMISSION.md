@@ -10,7 +10,7 @@
 - **Live Backend API & WebSockets (Render):** https://ajaia-docs-api-z59v.onrender.com
 - **API Health Check:** https://ajaia-docs-api-z59v.onrender.com/api/health
 - **GitHub Repository:** https://github.com/Asadjafri9/ajaia-docs
-- **Walkthrough Video URL:** `<TBD — add 3–5 min unlisted Loom/YouTube link>`
+- **Walkthrough Video URL:** https://youtu.be/VKz_F28EoFk
 
 ---
 
@@ -26,11 +26,12 @@
 | Document Exports (`.md`, Print/PDF `.pdf`, `.txt`) | Verified | Clean client-side export menu in document header |
 | Supabase PostgreSQL persistence (SQLAlchemy 2.0) | Verified | Live Supabase `PostgreSQL 17.12` (`us-east-1`) + SQLite fallback for isolated tests |
 | Automated test suites (`pytest` + `vitest`) + production build | Verified | Backend `pytest`: **9/9 passed**; Frontend `vitest`: **12/12 passed**; `npm run build`: **0 errors** |
-| [README.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/README.md) | Complete | Setup, demo accounts, supported upload formats, test commands & deploy guide |
-| [ARCHITECTURE.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/ARCHITECTURE.md) | Complete | System diagram, RBAC matrix, key tradeoffs, WebSocket latency optimization & next steps |
-| [AI_WORKFLOW.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/AI_WORKFLOW.md) | Complete | Multi-agent workflow, rejected/fixed AI outputs & verification results |
-| [WALKTHROUGH_SCRIPT.md](file:///Applications/Personal%20Projects/ajaia%20assessment%20/WALKTHROUGH_SCRIPT.md) | Complete | 3–5 minute demo script |
-| [WALKTHROUGH_URL.txt](file:///Applications/Personal%20Projects/ajaia%20assessment%20/WALKTHROUGH_URL.txt) | Placeholder | Ready for unlisted Loom/YouTube URL |
+| [README.md](./README.md) | Complete | Setup, demo accounts, supported upload formats, test commands & deploy guide |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | Complete | System diagram, RBAC matrix, key tradeoffs, WebSocket latency optimization & next steps |
+| [AI_WORKFLOW.md](./AI_WORKFLOW.md) | Complete | Multi-agent workflow, rejected/fixed AI outputs & verification results |
+| [WALKTHROUGH_SCRIPT.md](./WALKTHROUGH_SCRIPT.md) | Complete | 3–5 minute demo script |
+| [WALKTHROUGH_URL.txt](./WALKTHROUGH_URL.txt) | Complete | Contains unlisted YouTube walkthrough URL (`https://youtu.be/VKz_F28EoFk`) |
+| [LIVE_URL.txt](./LIVE_URL.txt) | Complete | Live Cloudflare Pages, Render API, Health, and GitHub links |
 
 ---
 
